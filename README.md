@@ -27,10 +27,8 @@ Bootstraps your agent for DeepSpace work: the operating sequence (authenticate,
 scaffold, inspect catalogs, extend, test, deploy), the rules that prevent
 expensive mistakes, and — most importantly — how to consult the documentation
 at [docs.deep.space](https://docs.deep.space), which is the opinionated
-authority for both facts and approach. The docs are agent-readable by design:
-an MCP server (`https://docs.deep.space/mcp`), an
-[`llms.txt`](https://docs.deep.space/llms.txt) index, and every page as raw
-Markdown (append `.md`).
+authority for SDK behavior. The [`llms.txt`](https://docs.deep.space/llms.txt)
+index lists the available pages. Append `.md` to a page URL to read its Markdown.
 
 The skill deliberately carries no topic references of its own — guidance lives
 in the documentation so there is exactly one place for it to be right.

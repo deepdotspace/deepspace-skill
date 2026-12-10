@@ -65,15 +65,7 @@ reading procedure:
    file; each page ends with `Source: /route.md`) and grep it. A confirmed
    absence means the docs lag the build — fall back to the installed
    `.d.ts` or the CLI's own `--help`.
-4. **Use MCP for point lookups when its tools are already available:**
-   `https://docs.deep.space/mcp` exposes `documentation_search` and
-   `documentation_read`. If those tools are unavailable or fail, use the
-   Markdown URLs above with the harness's existing fetch tool or a bounded
-   HTTP request (for example, `curl -fsSL --max-time 20 <url>`). Building an
-   app does not require MCP registration: configure a docs server only when
-   the user asks for that setup, and keep it separate from dependency-install
-   recovery. Search cannot prove a topic is absent — use step 3 for that.
-5. **For exact type signatures, read the installed package** —
+4. **For exact type signatures, read the installed package** —
    `ls node_modules/deepspace/dist/*.d.ts` (in the SDK monorepo itself:
    `packages/deepspace/dist/`) — authoritative when any doc lags the
    installed version.
