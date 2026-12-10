@@ -76,7 +76,9 @@ reading procedure:
 5. **For exact type signatures, read the installed package** —
    `ls node_modules/deepspace/dist/*.d.ts` (in the SDK monorepo itself:
    `packages/deepspace/dist/`) — authoritative when any doc lags the
-   installed version.
+   installed version. Skim `node_modules/deepspace/PITFALLS.md` before
+   building: the traps for that same version, which the scaffold's
+   AGENTS.md also links.
 
 The docs' shape, so you pick pages fast: `/get-started/*` is setup and
 project layout; `/concepts/*` is the runtime model — read it before touching
@@ -280,6 +282,13 @@ and each part of it has a documented shape you should read before acting:
 - Keep the scaffold's required `users` schema. Extend it; do not rename it.
 - App secrets belong in `deepspace secrets`, never hand-edited `.dev.vars`,
   shell environment prefixes, logs, commits, or screenshots.
+  If the app's own credentials (`APP_OWNER_JWT`, the app identity token) may
+  have leaked, run `npx deepspace app rotate-credentials`, then `deploy` as
+  the owner.
+- List every integration the browser calls in `src/integrations.ts`, with its
+  billing: the scaffold's proxy answers 404 for unlisted ones. Integrations
+  that act on someone's connected account (Google, Composio tool runs) must be
+  `billing: 'user'`.
 - Caller identity comes only from a verified JWT. Never send identity in a
   WebSocket URL or client-controlled internal headers.
 - A tool or server action that reads the `users` collection is not the same
