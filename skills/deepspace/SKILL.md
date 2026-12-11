@@ -42,11 +42,10 @@ each authority.
 
 ## Sharing and handing over an app
 
-Collaborators and ownership transfer (`deepspace app collaborators …`,
-`deepspace app transfer …`) change who can deploy, read secrets, and own the
-app. Read the app-identity guide before either — it states exactly what each
-grant confers and what a transfer takes away — and treat both as decisions to
-surface to the user, not steps to run in passing.
+Adding someone with `deepspace app collaborators add` grants access to deploy,
+read secrets, and edit production record rooms. Before changing collaborators
+or using `deepspace app transfer`, consult the app-identity guide and surface
+the change in access to the user.
 
 ## How to read the documentation
 
@@ -235,8 +234,10 @@ what to check when it did not), and a **caught error is a `log` line, not an
 `exception`** — the `logs` reference says how to read `outcome` and
 `eventType` before you conclude an action failed or succeeded.
 
-App owners can inspect a record room with `deepspace data sql` or save its
-SQLite snapshot with `deepspace data export`. Use `deepspace data sql --write`
+Database access requires the signed-in CLI account to own the app or be a
+current DeepSpace app collaborator, even for an admin inside the app.
+Inspect a record room with `deepspace data sql` or save its SQLite snapshot
+with `deepspace data export`. Use `deepspace data sql --write`
 to run one statement on the live room, including a `SELECT` that must see a
 recent write. Raw SQL bypasses app mutation hooks and subscription updates.
 Active clients need to refetch. Never automatically retry an uncertain write.
