@@ -234,16 +234,10 @@ what to check when it did not), and a **caught error is a `log` line, not an
 `exception`** — the `logs` reference says how to read `outcome` and
 `eventType` before you conclude an action failed or succeeded.
 
-Database access requires the signed-in CLI account to own the app or be a
-current DeepSpace app collaborator, even for an admin inside the app.
-Inspect a record room with `deepspace data sql` or save its SQLite snapshot
-with `deepspace data export`. Use `deepspace data sql --write`
-to run one statement on the live room, including a `SELECT` that must see a
-recent write. Raw SQL bypasses app mutation hooks and subscription updates.
-Active clients need to refetch. Never automatically retry an uncertain write.
-Inspect the affected rows with a live `SELECT` first. See the
-[CLI reference](https://docs.deep.space/cli-reference/commands#data) for
-room selection, examples and activity events.
+App owners and collaborators can run live SQL with `deepspace data sql --write`.
+Use `deepspace data sql` to query a stored snapshot or `deepspace data export`
+to save it as SQLite. If a write loses its response, check the row with a live
+`SELECT` before retrying. [CLI reference](https://docs.deep.space/cli-reference/commands#data)
 
 ## After the first deploy
 
