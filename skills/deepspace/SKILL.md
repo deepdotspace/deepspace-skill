@@ -235,6 +235,11 @@ what to check when it did not), and a **caught error is a `log` line, not an
 `exception`** — the `logs` reference says how to read `outcome` and
 `eventType` before you conclude an action failed or succeeded.
 
+When the app owner needs to inspect or take a copy of their records, use
+`deepspace data sql` or `deepspace data export`. Both read a room snapshot.
+The [CLI reference](https://docs.deep.space/cli-reference/commands#data)
+explains how to choose the room and how recent writes appear.
+
 ## After the first deploy
 
 The sequence above does not end at `deploy` — the app has a life afterwards,
