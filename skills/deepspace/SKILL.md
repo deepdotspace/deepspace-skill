@@ -119,17 +119,18 @@ calls, not pages: `npx deepspace integrations list` / `integrations info
    npx deepspace dev start
    ```
 
-   App ids are server-minted at registration, and apps **register on first
-   use**: the first id-needing verb (`deploy`, `dev start`, `test run`,
-   `push`, a `secrets` write) mints the id under whichever login and plane
-   the shell holds, announced on stderr naming the account email. Check
-   `auth whoami` BEFORE that first verb so the registration lands on the
-   intended account; when the shell's login is not the intended owner, log
-   in as the owner first (or run `npx deepspace app init` as them) rather
-   than minting an id you then have to throw away. A scaffold made while
-   signed out is fine — it registers the same way once someone logs in. Any
-   `app_not_registered` or `app_not_initialized` refusal means exactly that
-   and nothing else.
+   A fresh scaffold registers on first use (`deploy`, `dev start`, `test run`,
+   `push`, or a secrets write). Check `auth whoami` first. Registration uses
+   the current account and plane and consumes one app slot. Each Wrangler
+   environment is a separate app. Choose either an explicit app (name, id,
+   or `--app` where supported) or a local `--env`. Keep the same environment
+   through init, secrets, tests and deploy. Omit empty selectors.
+
+   After a timeout or `registration_write_failed`, retry in the same checkout
+   with the same account and unchanged app slot. Leave `.deepspace/` intact
+   so the CLI can reuse the registration. On `registration_inactive`, stop.
+   The prior app was transferred or undeployed. Another attempt can create
+   a new app, so confirm that choice with the user.
 
 3. **Inspect catalogs before hand-building a feature.** Names alone are not a
    sufficient fit check.
@@ -249,9 +250,11 @@ and each part of it has a documented shape you should read before acting:
   `npx deepspace@latest app update --json` — then follow its `steps`; it is a
   read-only guide and never rewrites the app for you. The updating guide
   (`/guides/updating`) is the sequence, and the CLI reference says what each
-  field means. A scaffold older than server-minted ids refuses
-  `app_not_registered` at every turn; its one remedy is
-  `npx deepspace@latest app init --new-id`, which the guide explains.
+  field means.
+  For `app_not_registered`, check the account, plane and selected app first.
+  Restore an existing app's real id. Only use `npx deepspace@latest app init
+  --new-id` for a confirmed unregistered legacy id or an intentional fork.
+  Include `--env <name>` for a named environment.
 - **Active apps consume a slot in your tier's quota.** A deploy or a fresh
   registration can be refused for that reason alone, and the remedy is a
   choice (free a slot or upgrade) — which is why that refusal ships no
@@ -286,9 +289,12 @@ and each part of it has a documented shape you should read before acting:
 - Keep the scaffold's required `users` schema. Extend it; do not rename it.
 - App secrets belong in `deepspace secrets`, never hand-edited `.dev.vars`,
   shell environment prefixes, logs, commits, or screenshots.
-  If the app's own credentials (`APP_OWNER_JWT`, the app identity token) may
-  have leaked, run `npx deepspace app rotate-credentials`, then `deploy` as
-  the owner.
+  If a multi-key delete stops, check `deleted`, `absent` and `failedKey`.
+  Earlier deletions still apply.
+  Run `app undeploy` and `app rotate-credentials` from the app root when
+  relying on local identity. After a credential leak, have the owner run
+  `npx deepspace app rotate-credentials` and redeploy from the matching
+  checkout, passing the same `--env` to both commands when applicable.
 - List every integration the browser calls in `src/integrations.ts`, with its
   billing: the scaffold's proxy answers 404 for unlisted ones. Integrations
   that act on someone's connected account (Google, Composio tool runs) must be
