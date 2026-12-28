@@ -37,8 +37,9 @@ DeepSpace source; after a GitHub claim, all DeepSpace source verbs refuse with
 `source_managed_by_github`. `deepspace app source` is read-only (the old
 setter refuses `source_inferred`). Never maintain two sources of truth, and
 read the source-control and workspaces docs before any source, push, pull, or
-clone operation — the docs, not this skill, state what each verb does under
-each authority.
+clone operation. After a push, check the reported status and commit ID.
+A confirmed push can carry a local Git warning. Repair the checkout before
+considering another push.
 
 ## Sharing and handing over an app
 
@@ -151,21 +152,26 @@ calls, not pages: `npx deepspace integrations list` / `integrations info
 5. **Test runtime changes, then deploy.**
 
    ```bash
+   npx deepspace dev stop        # if dev is running here
    npx deepspace test run        # the quick default; it names what it skipped
    npx deepspace test run all    # every spec, including ones you added
    npx deepspace deploy
    ```
 
-   Multi-user behavior needs a two-user test. Use a distinct port for parallel
-   apps or worktrees. Never kill a sibling session's server.
+   Stop the checkout's own `dev start` with `npx deepspace dev stop` before
+   testing or deploying. Older CLIs need Ctrl-C in the original terminal.
+   Tests and deploys refresh the same local credentials. Use separate
+   checkouts and ports for parallel runs. Never kill a sibling's server.
+   Test multi-user behavior with two users.
 
 ## Shared agent tools
 
-Keep `buildTools` in `src/ai/tools.ts` as the single tool definition and
-register it once in `worker.ts` with
-`registerAgent(app, { tools: buildTools })`; do not duplicate tools or mount
-the REST routes yourself. Both the website and local agent are enabled by
-default; use `local: false` or `inApp: false` for only one surface.
+Edit `buildTools` in `src/ai/tools.ts` and inspect the existing `registerAgent`
+in `worker.ts` before editing it. Current starters register external tools
+once. Website chat depends on the chat schema. Keep the app's existing
+`inApp` choice unless adding or removing chat deliberately. The browser
+and local-agent credentials have distinct resolvers in
+`src/server/http-routes.ts`.
 
 When access depends on app policy, pass a developer-owned
 `authorize({ userId, claims, request, env })` callback to `registerAgent`. It
@@ -183,7 +189,12 @@ npx deepspace agent invoke <app> <tool> --input-file tool-input.json --json
 Use only a returned tool and follow its description and input schema. These
 stateless commands reuse the selected CLI session—there is no connect or
 separate consent step—but a CLI login proves identity, not app membership. Use
-the CLI rather than raw REST, and follow refusals as described below.
+the CLI and check discovery for transports and byte limits. A
+`membershipRequired` hint calls for a signed-in app visit. For large
+inputs use an app-approved private file reference if the tool accepts one.
+After an uncertain write, check the saved state before retrying. Prefer
+a stable record ID with `ifAbsent` for creates, or the tool's documented
+idempotency key. Keep that key unchanged on a retry.
 
 ## When a command refuses
 
@@ -220,7 +231,13 @@ preconditions with separate probes; run the operation and read its refusal.
 ## Operate what you shipped
 
 A deploy that reports `serving: confirmed` is the start of the app's life,
-not the end of the task. Before declaring done, look at it running:
+not the end of the task. `dataPlane` covers only the app record room.
+For a custom Durable Object, see the opt-in example in `PITFALLS.md` and
+pass `--probe-bindings` on deploy. Check `bindingReadiness` and
+`uncheckedBindings` before writing. A committed release with unconfirmed
+readiness calls for verification, not another deployment.
+
+Before declaring done, look at it running:
 
 ```bash
 npx deepspace logs --follow --json   # what the worker actually did
