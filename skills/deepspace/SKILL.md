@@ -163,8 +163,10 @@ calls, not pages: `npx deepspace integrations list` / `integrations info
    Tests and deploys refresh the same local credentials. Use separate
    checkouts and ports for parallel runs. Never kill a sibling's server.
     On `port_in_use`, try the reported `suggestedPort` if present.
-    Parallel `users()` fixtures lease distinct accounts on current SDKs.
-    Reduce worker count if the pool is exhausted. Share only deliberately.
+    Current `users()` fixtures lease accounts per worker within one local
+    state directory, auth scope and app origin. Use disjoint names or
+    labels across ports that share data. If accounts run out, reduce
+    Playwright workers. Use `shared: true` only to bypass leases deliberately.
    Test multi-user behavior with two users.
 
 ## Shared agent tools
@@ -197,10 +199,11 @@ the CLI and check discovery for transports and byte limits. A
 inputs use an app-approved private file reference if the tool accepts one.
 After an uncertain write, check the saved state before retrying. Prefer
 a stable record ID with `ifAbsent` for creates, or the tool's documented
-idempotency key. Keep that key unchanged on a retry. When discovery advertises
-`operationId` for a record write, save a fresh UUID and the exact input
-before invoking it. Retry within 24 hours under the same identity in the
-same room. The receipt identifies the original write. Read current state
+idempotency key. Keep that key unchanged on a retry. If discovery shows a retryable
+record tool such as `records_createOnce`, save a fresh UUID for `operationId`
+and the exact input before calling it. Retry only with the same tool and
+ID within 24 hours under the same identity in the same room. Never fall
+back to an ordinary create after losing the response. The receipt identifies the original write. Read current state
 separately. For custom tools see the installed `PITFALLS.md` examples for
 `commitOnce` and temporary, reader-scoped `appFileReferences`.
 
