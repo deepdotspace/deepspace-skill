@@ -41,6 +41,12 @@ clone operation. After a push, check the reported status and commit ID.
 A confirmed push can carry a local Git warning. Repair the checkout before
 considering another push.
 
+For a named app, check `status --env <slot> --json` and keep that slot on
+push, pull, deploy and activity. The platform and Wrangler slot are separate.
+Check the host, app ID, secret config and Git destination. Older CLIs can
+redirect a shared remote. Never change its URL to work around a conflict.
+For agent tools, use the selected host and check the discovered app ID.
+
 ## Sharing and handing over an app
 
 Adding someone with `deepspace app collaborators add` grants access to deploy,
@@ -197,8 +203,13 @@ Use only a returned tool and follow its description and input schema. These
 stateless commands reuse the selected CLI session—there is no connect or
 separate consent step—but a CLI login proves identity, not app membership. Use
 the CLI and check discovery for transports and byte limits. A
-`membershipRequired` hint calls for a signed-in app visit. For large
-inputs use an app-approved private file reference if the tool accepts one.
+`membershipRequired` hint calls for a signed-in app visit. When discovery advertises `files`, use
+`--text-file source=page.tsx` to fill a string field or `--input-file`
+for JSON. Save a large result to a new path with `--output-file`, adding
+`--output-field data.source` to extract text. Check the receipt and digest.
+Resume an interrupted upload with identical input. Only one pending upload
+per user and app is retained. For binary or larger inputs use an
+app-approved private file reference if the tool accepts one.
 After an uncertain write, check the saved state before retrying. Prefer
 a stable record ID with `ifAbsent` for creates, or the tool's documented
 idempotency key. Keep that key unchanged on a retry. If discovery shows a retryable
