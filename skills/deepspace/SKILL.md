@@ -162,6 +162,13 @@ calls, not pages: `npx deepspace integrations list` / `integrations info
    testing or deploying. Older CLIs need Ctrl-C in the original terminal.
    Tests and deploys refresh the same local credentials. Use separate
    checkouts and ports for parallel runs. Never kill a sibling's server.
+    On `port_in_use`, choose another port. Try `suggestedPort` when present.
+    Never follow a legacy `dev kill` action for a busy port. A listener
+    alone cannot establish that this checkout owns the process.
+    Current `users()` fixtures lease accounts per worker within one local
+    state directory, auth scope and app origin. Use disjoint names or
+    labels across ports that share data. If accounts run out, reduce
+    Playwright workers. Use `shared: true` only to bypass leases deliberately.
    Test multi-user behavior with two users.
 
 ## Shared agent tools
@@ -194,7 +201,13 @@ the CLI and check discovery for transports and byte limits. A
 inputs use an app-approved private file reference if the tool accepts one.
 After an uncertain write, check the saved state before retrying. Prefer
 a stable record ID with `ifAbsent` for creates, or the tool's documented
-idempotency key. Keep that key unchanged on a retry.
+idempotency key. Keep that key unchanged on a retry. If discovery shows a retryable
+record tool such as `records_createOnce`, save a fresh UUID for `operationId`
+and the exact input before calling it. Retry only with the same tool and
+ID within 24 hours under the same identity in the same room. Never fall
+back to an ordinary create after losing the response. The receipt identifies the original write. Read current state
+separately. For custom tools see the installed `PITFALLS.md` examples for
+`commitOnce` and temporary, reader-scoped `appFileReferences`.
 
 ## When a command refuses
 
@@ -204,7 +217,7 @@ Every refusal is a stable `code`, an exit code, and at most one executable
 - **Exit 1** means fix the stated cause; retrying unchanged will not help.
   **Exit 2** means the command did what it could and one local step or
   judgment remains.
-- **Run the `action` when one is shipped** — as the argv it gives, in the
+- **Except for legacy busy-port termination, run the `action` when one is shipped** — as the argv it gives, in the
   `cwd` it gives. **When none is shipped, do not guess a remedy.** Absence
   is deliberate: the refusal names choices (fork or restore, finish or abort,
   free a slot or upgrade) that belong to the user, or states a fact to
@@ -235,7 +248,9 @@ not the end of the task. `dataPlane` covers only the app record room.
 For a custom Durable Object, see the opt-in example in `PITFALLS.md` and
 pass `--probe-bindings` on deploy. Check `bindingReadiness` and
 `uncheckedBindings` before writing. A committed release with unconfirmed
-readiness calls for verification, not another deployment.
+readiness calls for verification, not another deployment. Match the
+deploy's `releaseOperationId` and binding to failed calls in logs. See
+`observeBinding` in the installed `PITFALLS.md` for custom calls.
 
 Before declaring done, look at it running:
 
