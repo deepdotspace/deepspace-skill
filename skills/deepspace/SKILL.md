@@ -45,7 +45,8 @@ For a named app, check `status --env <slot> --json` and keep that slot on
 push, pull, deploy and activity. The platform and Wrangler slot are separate.
 Check the host, app ID, secret config and Git destination. Older CLIs can
 redirect a shared remote. Never change its URL to work around a conflict.
-For agent tools, use the selected host and check the discovered app ID.
+Run `deepspace agent tools https://<target.host> --json` with the selected
+host and check the discovered app ID before invoking a tool.
 
 ## Sharing and handing over an app
 
