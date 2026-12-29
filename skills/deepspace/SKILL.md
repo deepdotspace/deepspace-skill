@@ -162,6 +162,9 @@ calls, not pages: `npx deepspace integrations list` / `integrations info
    testing or deploying. Older CLIs need Ctrl-C in the original terminal.
    Tests and deploys refresh the same local credentials. Use separate
    checkouts and ports for parallel runs. Never kill a sibling's server.
+    On `port_in_use`, try the reported `suggestedPort` if present.
+    Parallel `users()` fixtures lease distinct accounts on current SDKs.
+    Reduce worker count if the pool is exhausted. Share only deliberately.
    Test multi-user behavior with two users.
 
 ## Shared agent tools
@@ -194,7 +197,12 @@ the CLI and check discovery for transports and byte limits. A
 inputs use an app-approved private file reference if the tool accepts one.
 After an uncertain write, check the saved state before retrying. Prefer
 a stable record ID with `ifAbsent` for creates, or the tool's documented
-idempotency key. Keep that key unchanged on a retry.
+idempotency key. Keep that key unchanged on a retry. When discovery advertises
+`operationId` for a record write, save a fresh UUID and the exact input
+before invoking it. Retry within 24 hours under the same identity in the
+same room. The receipt identifies the original write. Read current state
+separately. For custom tools see the installed `PITFALLS.md` examples for
+`commitOnce` and temporary, reader-scoped `appFileReferences`.
 
 ## When a command refuses
 
@@ -235,7 +243,9 @@ not the end of the task. `dataPlane` covers only the app record room.
 For a custom Durable Object, see the opt-in example in `PITFALLS.md` and
 pass `--probe-bindings` on deploy. Check `bindingReadiness` and
 `uncheckedBindings` before writing. A committed release with unconfirmed
-readiness calls for verification, not another deployment.
+readiness calls for verification, not another deployment. Match the
+deploy's `releaseOperationId` and binding to failed calls in logs. See
+`observeBinding` in the installed `PITFALLS.md` for custom calls.
 
 Before declaring done, look at it running:
 
